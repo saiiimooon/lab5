@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>USTP Lab Gear — Interactive Prototype</title>
+  <style>
+    :root {
+      --primary: #1A3668;
+      --secondary: #F4B41A;
+      --accent: #DBEAFE;
+      --bg: #F9FAFB;
+      --surface: #FFFFFF;
+      --text-primary: #111827;
+      --text-secondary: #4B5563;
+      --error-text: #991B1B;
+      --error-bg: #FEF2F2;
+      --error-border: #FECACA;
+      --success-text: #065F46;
+      --success-bg: #ECFDF5;
+      --success-border: #A7F3D0;
+      --border: #E5E7EB;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #111827;
+      color: #F9FAFB;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    /* Fixed 390x844 Mobile Frame */
+    .phone-frame {
+      width: 390px;
+      height: 844px;
+      background-color: var(--bg);
+      border-radius: 32px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 8px solid #1F2937;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+      position: relative;
+      color: var(--text-primary);
+    }
+
+    /* App Bar */
+    .app-bar {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      padding: 18px 20px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .app-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .back-btn {
+      background: none;
+      border: none;
+      font-size: 20px;
+      font-weight: 700;
+      color: #FFFFFF;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+      display: none;
+    }
+
+    .back-btn:hover {
+      background-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .app-bar-title {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .app-bar-subtitle {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .id-pill {
+      font-size: 12px;
+      font-weight: 700;
+      background-color: var(--secondary);
+      color: #111827;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      flex: 1;
+      padding: 20px;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .screen-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .screen-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    /* Quick Shortcut Card */
+    .quick-card {
+      background-color: var(--surface);
+      border: 1.5px solid var(--accent);
+      border-left: 4px solid var(--secondary);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .quick-card:hover {
+      background-color: #F0F4FA;
+    }
+
+    .quick-card:active {
+      transform: scale(0.98);
+    }
+
+    .quick-tag {
+      display: inline-block;
+      background-color: var(--secondary);
+      color: #111827;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    /* Cards */
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .meta-text {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    /* Badges */
+    .badge {
+      background-color: var(--accent);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-success {
+      background-color: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+    }
+
+    .badge-error {
+      background-color: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid var(--error-border);
+    }
+
+    /* Form Controls */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #D1D5DB;
+      border-radius: 10px;
+      font-size: 15px;
+      color: var(--text-primary);
+      background-color: var(--surface);
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+    }
+
+    /* Summary Rows */
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .summary-row:last-child {
+      border-bottom: none;
+    }
+
+    .summary-label {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .summary-value {
+      color: var(--text-primary);
+      font-weight: 700;
+      text-align: right;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      text-align: center;
+      border: none;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-sm {
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .btn-secondary {
+      background-color: var(--surface);
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+
+    .btn-secondary:hover {
+      background-color: #F0F4FA;
+    }
+
+    .btn-danger {
+      background-color: var(--error-bg);
+      color: var(--error-text);
+      border: 1.5px solid #FCA5A5;
+    }
+
+    .btn-danger:hover {
+      background-color: #FEE2E2;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    /* Banners */
+    .banner {
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.4;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .banner-error {
+      background-color: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid var(--error-border);
+    }
+
+    .banner-success {
+      background-color: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+    }
+
+    /* QR Pass Box */
+    .qr-box {
+      background-color: #FFFFFF;
+      border: 2px dashed var(--primary);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .qr-grid {
+      width: 112px;
+      height: 112px;
+      background-color: #111827;
+      padding: 6px;
+      border-radius: 8px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 3px;
+    }
+
+    .qr-cell {
+      background-color: #FFFFFF;
+      border-radius: 2px;
+    }
+
+    .qr-cell.d {
+      background-color: #111827;
+    }
+
+    /* Extension Option Rows (S6) */
+    .option-card {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .option-card.selected {
+      border-color: var(--primary);
+      background-color: #F0F4FA;
+    }
+
+    .option-card.disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      display: flex;
+      background-color: var(--surface);
+      border-top: 1px solid var(--border);
+      height: 66px;
+      flex-shrink: 0;
+    }
+
+    .nav-tab {
+      flex: 1;
+      background: none;
+      border: none;
+      border-top: 3px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .nav-tab.active {
+      color: var(--primary);
+      font-weight: 700;
+      border-top-color: var(--primary);
+      background-color: #F0F4FA;
+    }
+
+    /* Modal Overlay */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background-color: rgba(17, 24, 39, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 20;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-box {
+      background-color: #FFFFFF;
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.3);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .demo-hint {
+      font-size: 12px;
+      color: #9CA3AF;
+      margin-top: 12px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="phone-frame">
+    <!-- App Bar -->
+    <div class="app-bar">
+      <div class="app-bar-left">
+        <button id="backBtn" class="back-btn" onclick="goBack()">←</button>
+        <div>
+          <div class="app-bar-title">USTP Lab Gear</div>
+          <div class="app-bar-subtitle">CITC Equipment Borrowing</div>
+        </div>
+      </div>
+      <div class="id-pill">2024-0194</div>
+    </div>
+
+    <!-- S1: Find Lab Gear -->
+    <div id="screen-s1" class="screen active">
+      <h2 class="screen-title">Find Lab Equipment</h2>
+      <p class="screen-desc">Reserve projectors, kits, or testing gear before your lab session.</p>
+
+      <div class="quick-card" onclick="instantPickup()">
+        <div>
+          <span class="quick-tag">FREE RIGHT NOW</span>
+          <div style="font-size: 15px; font-weight: 700;">Browse Instant Pickup</div>
+          <div style="font-size: 12px; color: var(--text-secondary);">Available units for the next 2 hours</div>
+        </div>
+        <div style="font-size: 20px; font-weight: 700; color: var(--primary);">→</div>
+      </div>
+
+      <div class="card">
+        <div class="form-group">
+          <label class="form-label" for="inputDate">Borrow Date</label>
+          <input id="inputDate" type="date" class="form-control" value="2026-12-31" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="inputSlot">Start Time (2-hour slot)</label>
+          <select id="inputSlot" class="form-control">
+            <option value="1:00 PM – 3:00 PM">1:00 PM – 3:00 PM</option>
+            <option value="3:00 PM – 5:00 PM" selected>3:00 PM – 5:00 PM</option>
+            <option value="5:00 PM – 7:00 PM">5:00 PM – 7:00 PM</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="inputCat">Equipment Category</label>
+          <select id="inputCat" class="form-control">
+            <option value="All">All Categories</option>
+            <option value="Microcontrollers">Microcontrollers</option>
+            <option value="Projectors">Projectors</option>
+            <option value="Networking">Networking Tools</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="searchGear()">Search Available Gear</button>
+    </div>
+
+    <!-- S2: Available Gear -->
+    <div id="screen-s2" class="screen">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h2 class="screen-title">Available Gear</h2>
+        <span id="s2SlotBadge" class="badge">3:00 PM Slot</span>
+      </div>
+      <div id="gearListContainer" style="display: flex; flex-direction: column; gap: 14px;"></div>
+    </div>
+
+    <!-- S3: Confirm Request -->
+    <div id="screen-s3" class="screen">
+      <h2 class="screen-title">Confirm Your Request</h2>
+      <p class="screen-desc">Review your equipment details and Student ID before confirming.</p>
+
+      <div id="conflictBanner" class="banner banner-error" style="display: none;">
+        <strong>Booking Conflict</strong>
+        <span>This unit was just borrowed by another student for this slot.</span>
+        <div class="btn-row" style="margin-top: 4px;">
+          <button class="btn btn-secondary btn-sm" onclick="showScreen('s2')">Choose Another Item</button>
+          <button class="btn btn-primary btn-sm" onclick="showScreen('s1')">Change Time</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="summary-row">
+          <span class="summary-label">Equipment</span>
+          <span id="s3Name" class="summary-value">Arduino Mega Kit #04</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Lab Stockroom</span>
+          <span id="s3Room" class="summary-value">CITC Bldg, Rm 302</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Date</span>
+          <span id="s3Date" class="summary-value">Dec 31, 2026</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Time Slot</span>
+          <span id="s3Slot" class="summary-value">3:00 PM – 5:00 PM</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Student ID</span>
+          <span class="summary-value" style="color: var(--primary);">2024-0194 (Verified)</span>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="confirmRequest()">Confirm Request</button>
+      <button class="btn btn-secondary btn-sm" onclick="toggleConflictPreview()">Preview Conflict State</button>
+    </div>
+
+    <!-- S4: Request Confirmed -->
+    <div id="screen-s4" class="screen">
+      <div class="banner banner-success">
+        <strong>Request Confirmed!</strong>
+        <span>Present this QR pass at the CITC Stockroom within 15 minutes of your start time.</span>
+      </div>
+
+      <div class="card" style="align-items: center; text-align: center;">
+        <div style="font-size: 12px; font-weight: 700; color: var(--text-secondary);">BORROW CODE</div>
+        <div id="s4Code" style="font-size: 28px; font-weight: 800; color: var(--primary); letter-spacing: 1px;">#GEAR-519</div>
+        <div id="s4Meta" class="meta-text">Arduino Mega Kit #04 • 3:00 PM – 5:00 PM</div>
+
+        <div class="qr-box">
+          <div class="qr-grid">
+            <div class="qr-cell d"></div><div class="qr-cell d"></div><div class="qr-cell"></div><div class="qr-cell d"></div><div class="qr-cell d"></div>
+            <div class="qr-cell d"></div><div class="qr-cell"></div><div class="qr-cell d"></div><div class="qr-cell"></div><div class="qr-cell d"></div>
+            <div class="qr-cell"></div><div class="qr-cell d"></div><div class="qr-cell d"></div><div class="qr-cell d"></div><div class="qr-cell"></div>
+            <div class="qr-cell d"></div><div class="qr-cell"></div><div class="qr-cell"></div><div class="qr-cell d"></div><div class="qr-cell d"></div>
+            <div class="qr-cell d"></div><div class="qr-cell d"></div><div class="qr-cell"></div><div class="qr-cell"></div><div class="qr-cell d"></div>
+          </div>
+          <div id="s4Desk" style="font-size: 11px; font-weight: 600; color: var(--text-secondary);">Scan at CITC Rm 302 Desk</div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="showScreen('s5')">View My Borrowings</button>
+      <button class="btn btn-secondary" onclick="showScreen('s1')">Done</button>
+    </div>
+
+    <!-- S5: My Active Borrowings -->
+    <div id="screen-s5" class="screen">
+      <h2 class="screen-title">My Active Borrowings</h2>
+      <div id="borrowingsList" style="display: flex; flex-direction: column; gap: 14px;"></div>
+    </div>
+
+    <!-- S6: Extend Borrowing -->
+    <div id="screen-s6" class="screen">
+      <h2 class="screen-title">Extend Borrowing</h2>
+      <p class="screen-desc">Extend <strong id="s6Code">#GEAR-519</strong> if you need extra time for your lab work.</p>
+
+      <div class="card">
+        <div class="form-label">Select Additional Time</div>
+
+        <div class="option-card selected" id="opt30" onclick="selectExtension(30)">
+          <div>
+            <div style="font-size: 14px; font-weight: 700;">+30 mins</div>
+            <div class="meta-text" id="opt30Text">Extends return time by 30 minutes</div>
+          </div>
+          <span class="badge badge-success">Available</span>
+        </div>
+
+        <div class="option-card disabled">
+          <div>
+            <div style="font-size: 14px; font-weight: 700;">+1 hour</div>
+            <div class="meta-text">Reserved by another section</div>
+          </div>
+          <span class="badge badge-error">Conflict</span>
+        </div>
+
+        <div class="meta-text">Maximum total borrowing duration is 3 hours per session.</div>
+      </div>
+
+      <button class="btn btn-primary" onclick="confirmExtension()">Confirm Extension</button>
+      <button class="btn btn-danger" onclick="openCancelModal(activeManageCode)">Cancel Borrowing</button>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+      <button id="navFind" class="nav-tab active" onclick="showScreen('s1')">
+        <span>🔍</span><span>Find Gear</span>
+      </button>
+      <button id="navBorrow" class="nav-tab" onclick="showScreen('s5')">
+        <span>📋</span><span>My Borrowings</span>
+      </button>
+    </div>
+
+    <!-- Cancel Modal -->
+    <div id="cancelModal" class="modal-backdrop">
+      <div class="modal-box">
+        <h3 id="modalTitle" style="font-size: 17px; color: var(--text-primary);">Cancel #GEAR-519?</h3>
+        <p class="meta-text">Are you sure you want to release this equipment reservation? Other students will be able to borrow it immediately.</p>
+        <button class="btn btn-danger btn-sm" onclick="confirmCancel()">Yes, Cancel Request</button>
+        <button class="btn btn-secondary btn-sm" onclick="closeCancelModal()">Keep Borrowing</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="demo-hint">Interactive prototype • Click through Find Gear, Confirm, Extend, and Cancel flows.</p>
+
+  <script>
+    const equipmentCatalog = [
+      {
+        id: 'eq1',
+        name: 'Arduino Mega Kit #04',
+        category: 'Microcontrollers',
+        room: 'CITC Bldg, Rm 302',
+        capacity: 'Up to 1 group',
+        notes: 'Breadboard, jumper wires, USB cable'
+      },
+      {
+        id: 'eq2',
+        name: 'Epson HDMI Projector #02',
+        category: 'Projectors',
+        room: 'CITC Bldg, Rm 301',
+        capacity: 'Up to 1 group',
+        notes: 'HDMI cable, power cord, remote'
+      },
+      {
+        id: 'eq3',
+        name: 'RJ45 Crimping Tool Set #07',
+        category: 'Networking',
+        room: 'CITC Bldg, Rm 302',
+        capacity: 'Up to 2 pax',
+        notes: 'Crimper, LAN tester, 10x connectors'
+      }
+    ];
+
+    let activeBorrowings = [
+      {
+        code: '#GEAR-519',
+        name: 'Arduino Mega Kit #04',
+        room: 'CITC Bldg, Rm 302',
+        date: 'Dec 31, 2026',
+        slot: '3:00 PM – 5:00 PM',
+        extended: false
+      }
+    ];
+
+    let currentScreen = 's1';
+    let selectedItem = equipmentCatalog[0];
+    let selectedDate = 'Dec 31, 2026';
+    let selectedSlot = '3:00 PM – 5:00 PM';
+    let activeManageCode = '#GEAR-519';
+
+    function formatDisplayDate(isoDate) {
+      if (!isoDate) return 'Dec 31, 2026';
+      const [y, m, d] = isoDate.split('-');
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return `${months[parseInt(m, 10) - 1]} ${parseInt(d, 10)}, ${y}`;
+    }
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(`screen-${screenId}`).classList.add('active');
+      currentScreen = screenId;
+
+      const backBtn = document.getElementById('backBtn');
+      backBtn.style.display = (screenId === 's1' || screenId === 's5') ? 'none' : 'inline-block';
+
+      const navFind = document.getElementById('navFind');
+      const navBorrow = document.getElementById('navBorrow');
+      const isFindTab = ['s1', 's2', 's3', 's4'].includes(screenId);
+      navFind.classList.toggle('active', isFindTab);
+      navBorrow.classList.toggle('active', !isFindTab);
+
+      if (screenId === 's5') {
+        renderBorrowings();
+      }
+    }
+
+    function goBack() {
+      const map = { s2: 's1', s3: 's2', s4: 's1', s6: 's5' };
+      showScreen(map[currentScreen] || 's1');
+    }
+
+    function instantPickup() {
+      selectedDate = formatDisplayDate(document.getElementById('inputDate').value);
+      selectedSlot = 'Now (Next 2 hrs)';
+      renderGearList('All');
+      showScreen('s2');
+    }
+
+    function searchGear() {
+      selectedDate = formatDisplayDate(document.getElementById('inputDate').value);
+      selectedSlot = document.getElementById('inputSlot').value;
+      const category = document.getElementById('inputCat').value;
+      renderGearList(category);
+      showScreen('s2');
+    }
+
+    function renderGearList(category) {
+      document.getElementById('s2SlotBadge').textContent = selectedSlot.split('–')[0].trim() + ' Slot';
+      const container = document.getElementById('gearListContainer');
+      const items = category === 'All'
+        ? equipmentCatalog
+        : equipmentCatalog.filter(item => item.category === category);
+
+      container.innerHTML = items.map(item => `
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">${item.name}</div>
+            <span class="badge">${item.capacity}</span>
+          </div>
+          <div class="meta-text"><strong>${item.room}</strong><br />${item.notes}</div>
+          <button class="btn btn-primary btn-sm" onclick="selectGear('${item.id}')">Select Item</button>
+        </div>
+      `).join('');
+    }
+
+    function selectGear(id) {
+      selectedItem = equipmentCatalog.find(i => i.id === id);
+      document.getElementById('s3Name').textContent = selectedItem.name;
+      document.getElementById('s3Room').textContent = selectedItem.room;
+      document.getElementById('s3Date').textContent = selectedDate;
+      document.getElementById('s3Slot').textContent = selectedSlot;
+      document.getElementById('conflictBanner').style.display = 'none';
+      showScreen('s3');
+    }
+
+    function toggleConflictPreview() {
+      const banner = document.getElementById('conflictBanner');
+      banner.style.display = banner.style.display === 'none' ? 'flex' : 'none';
+    }
+
+    function confirmRequest() {
+      const randomCode = '#GEAR-' + Math.floor(600 + Math.random() * 399);
+      const newBooking = {
+        code: randomCode,
+        name: selectedItem.name,
+        room: selectedItem.room,
+        date: selectedDate,
+        slot: selectedSlot,
+        extended: false
+      };
+      activeBorrowings.unshift(newBooking);
+
+      document.getElementById('s4Code').textContent = randomCode;
+      document.getElementById('s4Meta').textContent = `${selectedItem.name} • ${selectedSlot}`;
+      document.getElementById('s4Desk').textContent = `Scan at ${selectedItem.room} Desk`;
+      showScreen('s4');
+    }
+
+    function renderBorrowings() {
+      const container = document.getElementById('borrowingsList');
+      if (activeBorrowings.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div style="font-size: 36px;">📦</div>
+            <div><strong>No active borrowings</strong><br />Reserve lab equipment to see your QR pass here.</div>
+            <button class="btn btn-primary btn-sm" style="width: auto; padding: 10px 20px;" onclick="showScreen('s1')">Find Gear</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = activeBorrowings.map(b => `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">${b.code}</div>
+              <div class="meta-text">${b.name}</div>
+            </div>
+            <span class="badge badge-success">${b.extended ? 'Extended' : 'Active'}</span>
+          </div>
+          <div class="meta-text">
+            <strong>Pickup:</strong> ${b.room}<br />
+            <strong>Schedule:</strong> ${b.date} • ${b.slot}
+          </div>
+          <div class="btn-row" style="margin-top: 4px;">
+            <button class="btn btn-primary btn-sm" onclick="openExtend('${b.code}')">Extend Time</button>
+            <button class="btn btn-danger btn-sm" onclick="openCancelModal('${b.code}')">Cancel</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openExtend(code) {
+      activeManageCode = code;
+      document.getElementById('s6Code').textContent = code;
+      showScreen('s6');
+    }
+
+    function selectExtension() {
+      document.getElementById('opt30').classList.add('selected');
+    }
+
+    function confirmExtension() {
+      const item = activeBorrowings.find(b => b.code === activeManageCode);
+      if (item && !item.extended) {
+        item.extended = true;
+        item.slot = item.slot + ' (+30m)';
+      }
+      showScreen('s5');
+    }
+
+    function openCancelModal(code) {
+      activeManageCode = code;
+      document.getElementById('modalTitle').textContent = `Cancel ${code}?`;
+      document.getElementById('cancelModal').classList.add('active');
+    }
+
+    function closeCancelModal() {
+      document.getElementById('cancelModal').classList.remove('active');
+    }
+
+    function confirmCancel() {
+      activeBorrowings = activeBorrowings.filter(b => b.code !== activeManageCode);
+      closeCancelModal();
+      showScreen('s5');
+    }
+
+    renderBorrowings();
+  </script>
+</body>
+</html>
